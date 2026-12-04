@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>SecureFin</title>
+    <link rel="stylesheet" th:href="@{/site.css}">
+</head>
+<body>
+<header>
+    <a th:href="@{/}">SecureFin</a>
+    <form th:if="${page == 'admin' or page == 'customer'}" th:action="@{/logout}" method="post">
+        <button class="secondary">Sign out</button>
+    </form>
+</header>
+<main>
+    <section th:if="${page == 'login'}" class="compact">
+        <h1>Sign in</h1>
+        <p th:if="${param.error}" role="alert">Sign-in failed. Check your details or try again shortly.</p>
+        <p th:if="${param.logout}">You have signed out.</p>
+        <p th:if="${param.registered}">Your account is ready. Sign in to continue.</p>
+        <form th:action="@{/login}" method="post">
+            <label>Username or email <input name="username" maxlength="254" autocomplete="username" required></label>
+            <label>Password <input name="password" type="password" maxlength="256" autocomplete="current-password" required></label>
+            <button>Sign in</button>
+        </form>
+        <p><a th:href="@{/register}">Create a customer account</a></p>
+    </section>
+    <section th:if="${page == 'register'}" class="compact">
+        <h1>Create a customer account</h1>
+        <p th:if="${param.error}" role="alert">Registration failed. Check your details or try again shortly.</p>
+        <form th:action="@{/register}" method="post">
+            <label>Username <input name="username" minlength="3" maxlength="32" autocomplete="username" required></label>
+            <label>Email <input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+            <label>Password <input name="password" type="password" maxlength="256" autocomplete="new-password" required></label>
+            <p>Use a unique passphrase of 15 to 128 characters.</p>
+            <button>Create account</button>
+        </form>
+        <p><a th:href="@{/login}">Return to sign in</a></p>
+    </section>
+    <section th:if="${page == 'customer'}" class="compact">
+        <h1>Bank account record</h1>
+        <p>Enter fictional banking details for this demonstration.</p>
+        <p th:if="${param.saved}" role="status">Record saved.</p>
+        <p th:if="${param.invalid}" role="alert">Check the names and enter an account number with 6 to 20 digits.</p>
+        <form th:action="@{${details == null ? '/customer/create' : '/customer/update'}}" method="post">
+            <label>Account holder <input name="holder" maxlength="100" th:value="${details?.holder()}" autocomplete="off" required></label>
+            <label>Bank name <input name="bank" maxlength="100" th:value="${details?.bank()}" autocomplete="off" required></label>
+            <label>Account number <input name="number" inputmode="numeric" maxlength="20" pattern="[0-9]{6,20}" th:value="${details?.number()}" autocomplete="off" required></label>
+            <button th:text="${details == null ? 'Create record' : 'Save changes'}">Save</button>
+        </form>
+    </section>
+    <section th:if="${page == 'admin'}">
+        <h1>Customer accounts</h1>
+        <p th:if="${customers.isEmpty()}">No customers have registered.</p>
+        <table th:unless="${customers.isEmpty()}">
+            <thead><tr><th>Username</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+            <tr th:each="customer : ${customers}">
+                <td th:text="${customer.username()}"></td>
+                <td th:text="${customer.enabled() ? 'Enabled' : 'Disabled'}"></td>
+                <td>
+                    <form th:action="@{/admin/customers/{id}(id=${customer.id()})}" method="post">
+                        <input type="hidden" name="enabled" th:value="${!customer.enabled()}">
+                        <button class="secondary" th:text="${customer.enabled() ? 'Disable' : 'Re-enable'}"></button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        <h2>Recent audit events</h2>
+        <table>
+            <thead><tr><th>Timestamp</th><th>Event</th><th>Actor ID</th><th>Target ID</th></tr></thead>
+            <tbody>
+            <tr th:each="event : ${events}">
+                <td th:text="${event.time()}"></td>
+                <td th:text="${event.action()}"></td>
+                <td th:text="${event.actor() ?: '—'}"></td>
+                <td th:text="${event.target() ?: '—'}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <section th:if="${page == 'error'}" class="compact">
+        <h1>Record unavailable</h1>
+        <p>The record could not be processed.</p>
+        <a th:href="@{/}">Return to the portal</a>
+    </section>
+</main>
+</body>
+</html>
