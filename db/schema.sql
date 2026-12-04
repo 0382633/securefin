@@ -11,7 +11,7 @@ CREATE TABLE accounts (
 );
 CREATE TABLE records (
     id uuid PRIMARY KEY,
-    owner_id bigint UNIQUE NOT NULL REFERENCES accounts(id),
+    customer_id bigint UNIQUE NOT NULL REFERENCES accounts(id),
     key_id text NOT NULL,
     nonce bytea NOT NULL CHECK (length(nonce) = 12),
     ciphertext bytea NOT NULL CHECK (length(ciphertext) >= 16)

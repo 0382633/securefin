@@ -81,10 +81,10 @@ class FinancialRecords {
         try {
             var protectedData = cipher.encrypt(owner, id, json.writeValueAsBytes(details));
             if (create) {
-                jdbc.update("INSERT INTO records(id,owner_id,key_id,nonce,ciphertext) VALUES (?,?,?,?,?)",
+                jdbc.update("INSERT INTO records(id,customer_id,key_id,nonce,ciphertext) VALUES (?,?,?,?,?)",
                         id, owner, protectedData.keyId(), protectedData.nonce(), protectedData.ciphertext());
             } else {
-                jdbc.update("UPDATE records SET key_id=?, nonce=?, ciphertext=? WHERE owner_id=? AND id=?",
+                jdbc.update("UPDATE records SET key_id=?, nonce=?, ciphertext=? WHERE customer_id=? AND id=?",
                         protectedData.keyId(), protectedData.nonce(), protectedData.ciphertext(), owner, id);
             }
             audit.record(owner, create ? "RECORD_CREATED" : "RECORD_UPDATED", null);
@@ -100,7 +100,7 @@ class FinancialRecords {
     }
 
     private Stored lookup(long owner) {
-        return jdbc.query("SELECT id,key_id,nonce,ciphertext FROM records WHERE owner_id = ?",
+        return jdbc.query("SELECT id,key_id,nonce,ciphertext FROM records WHERE customer_id = ?",
                 (rs, row) -> new Stored(rs.getObject(1, UUID.class),
                         new RecordCipher.Encrypted(rs.getString(2), rs.getBytes(3), rs.getBytes(4))), owner)
                 .stream().findFirst().orElse(null);
