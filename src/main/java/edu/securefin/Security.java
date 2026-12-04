@@ -50,7 +50,7 @@ class Security {
                 boolean matches = passwords.matches(secret, login == null ? dummyHash : login.hash());
                 boolean accepted = matches && login != null && login.account().enabled();
                 limits.outcome(key, accepted);
-                audit.record(login == null ? null : key, accepted ? "LOGIN_OK" : "LOGIN_DENIED", null);
+                audit.record(accepted ? key : null, accepted ? "LOGIN_OK" : "LOGIN_DENIED", null);
                 if (!accepted) {
                     throw new BadCredentialsException("Sign-in failed");
                 }
@@ -75,6 +75,15 @@ class Security {
                     response.sendRedirect("/");
                 }));
         http.sessionManagement(session -> session.sessionFixation(fixation -> fixation.changeSessionId()));
+        http.exceptionHandling(errors -> errors.accessDeniedHandler((request, response, failure) -> {
+            var authentication = SecurityContextHolder.getContext().getAuthentication();
+            Long actor = authentication != null && authentication.getPrincipal() instanceof Identity identity
+                    ? identity.id() : null;
+            if (limits.admitRequest()) {
+                audit.record(actor, "ACCESS_DENIED", null);
+            }
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+        }));
         http.logout(logout -> logout.deleteCookies("JSESSIONID").logoutSuccessUrl("/login?logout"));
         http.headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(
                 "default-src 'none'; style-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")));

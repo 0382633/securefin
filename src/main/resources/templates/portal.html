@@ -70,13 +70,14 @@
         </table>
         <h2>Recent audit events</h2>
         <table>
-            <thead><tr><th>Timestamp</th><th>Event</th><th>Actor ID</th><th>Target ID</th></tr></thead>
+            <thead><tr><th>Timestamp</th><th>Event</th><th>Actor ID</th><th>Target ID</th><th>Request ID</th></tr></thead>
             <tbody>
             <tr th:each="event : ${events}">
                 <td th:text="${event.time()}"></td>
                 <td th:text="${event.action()}"></td>
                 <td th:text="${event.actor() ?: '—'}"></td>
                 <td th:text="${event.target() ?: '—'}"></td>
+                <td th:text="${event.requestId()}"></td>
             </tr>
             </tbody>
         </table>

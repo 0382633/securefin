@@ -91,7 +91,9 @@ class Pages {
     }
 
     @ExceptionHandler(FinancialRecords.UnreadableRecord.class)
-    ModelAndView protectedRecordError(@AuthenticationPrincipal Security.Identity identity) {
+    ModelAndView protectedRecordError() {
+        var identity = (Security.Identity) org.springframework.security.core.context.SecurityContextHolder
+                .getContext().getAuthentication().getPrincipal();
         audit.record(identity.id(), "RECORD_CRYPTO_FAILURE", null);
         return new ModelAndView("portal", java.util.Map.of("page", "error"), HttpStatus.INTERNAL_SERVER_ERROR);
     }

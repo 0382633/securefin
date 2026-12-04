@@ -21,6 +21,7 @@ CREATE TABLE audit_events (
     occurred_at timestamptz NOT NULL DEFAULT now(),
     actor_id bigint,
     event_type text NOT NULL,
+    request_id uuid NOT NULL,
     target_id bigint
 );
 GRANT USAGE ON SCHEMA public TO securefin_app;
@@ -31,6 +32,6 @@ GRANT UPDATE (enabled, session_version) ON accounts TO securefin_app;
 GRANT SELECT, INSERT ON records TO securefin_app;
 GRANT UPDATE (key_id, nonce, ciphertext) ON records TO securefin_app;
 GRANT SELECT ON audit_events TO securefin_app;
-GRANT INSERT (actor_id, event_type, target_id) ON audit_events TO securefin_app;
+GRANT INSERT (actor_id, event_type, target_id, request_id) ON audit_events TO securefin_app;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO securefin_app;
 COMMIT;
