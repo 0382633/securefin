@@ -30,7 +30,7 @@ class Security {
     }
 
     @Bean
-    SecurityFilterChain pages(HttpSecurity http, Accounts accounts, PasswordEncoder passwords,
+    SecurityFilterChain portalSecurityFilterChain(HttpSecurity http, Accounts accounts, PasswordEncoder passwords,
                               Audit audit, AttemptLimits limits) throws Exception {
         String dummyHash = passwords.encode(java.util.UUID.randomUUID().toString());
 
