@@ -4,7 +4,7 @@
 
 A customer can register, sign in, and create, view or update one fictional bank record. Administrators can manage customer account status and review audit metadata. The two roles use separate pages and permissions.
 
-## Demo
+## Run
 
 This project includes the source, Maven build, PostgreSQL schema and Windows launcher. Install JDK 21 or later, Maven and PostgreSQL. Keep PostgreSQL running on port 5432.
 
