@@ -45,6 +45,9 @@ class Pages {
     @PostMapping("/register")
     String register(@RequestParam String username, @RequestParam String email,
                     @RequestParam String password) {
+        if (password.codePointCount(0, password.length()) < Accounts.MIN_PASSWORD_LENGTH) {
+            return "redirect:/register?passwordTooShort";
+        }
         if (!limits.admitRequest() || !limits.acquirePasswordSlot()) {
             return "redirect:/register?error";
         }

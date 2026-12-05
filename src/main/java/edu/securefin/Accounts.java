@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 class Accounts {
+    static final int MIN_PASSWORD_LENGTH = 15;
     private final JdbcTemplate jdbc;
     private final PasswordEncoder passwords;
     private final Audit audit;
@@ -66,7 +67,7 @@ class Accounts {
 
     static boolean acceptable(String password) {
         int length = password.codePointCount(0, password.length());
-        return length >= 15 && length <= 128 && !BLOCKED.contains(normalize(password));
+        return length >= MIN_PASSWORD_LENGTH && length <= 128 && !BLOCKED.contains(normalize(password));
     }
 
     List<Account> customers() {

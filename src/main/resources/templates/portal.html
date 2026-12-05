@@ -29,6 +29,7 @@
     <section th:if="${page == 'register'}" class="compact">
         <h1>Create a customer account</h1>
         <p th:if="${param.error}" role="alert">Registration failed. Check your details or try again shortly.</p>
+        <p th:if="${param.passwordTooShort}" role="alert">Password is too short. Use at least 15 characters.</p>
         <form th:action="@{/register}" method="post">
             <label>Username <input name="username" minlength="3" maxlength="32" autocomplete="username" required></label>
             <label>Email <input name="email" type="email" maxlength="254" autocomplete="email" required></label>
