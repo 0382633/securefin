@@ -18,3 +18,24 @@ table { width: 100%; border-collapse: collapse; }
 td, th { text-align: left; border-bottom: 1px solid #cedcda; padding: .5rem; }
 a { color: #0b5950; }
 [role="alert"] { color: #942e28; }
+
+.customer-workspace { background: transparent; padding: 0; overflow: visible; }
+.account-overview { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+                    gap: 1rem; padding: 1.75rem clamp(1rem, 4vw, 2rem); border-radius: 1rem;
+                    background: linear-gradient(115deg, #123333, #185d54); color: white; }
+.account-overview h1 { margin-bottom: .45rem; }
+.account-overview p { color: #e0eeeb; margin: 0; }
+.record-status { border: 1px solid #b8d0cb; border-radius: 2rem; padding: .35rem .7rem; font-size: .875rem; }
+.record-status.saved { background: #e1f5ee; color: #194b40; border-color: transparent; }
+.account-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
+.account-form, .account-sidebar { background: white; border: 1px solid #d6e4e1; border-radius: 1rem;
+                                 padding: clamp(1rem, 4vw, 2rem); }
+.account-layout h2 { margin-top: 0; font-size: 1.2rem; }
+.account-sidebar p { color: #425e59; }
+.account-sidebar p:last-child { margin-bottom: 0; }
+.account-sidebar h2:not(:first-child) { margin-top: 1.5rem; }
+.notice { padding: .75rem; border-radius: .4rem; background: #fff1ed; }
+.notice.success { background: #e5f5ed; color: #194b40; }
+:focus-visible { outline: 3px solid #217668; outline-offset: 3px; }
+@media (max-width: 700px) { .account-layout { grid-template-columns: 1fr; } }
+.field-hint { display: block; margin-top: .35rem; color: #425e59; font-size: .9rem; font-weight: 400; }

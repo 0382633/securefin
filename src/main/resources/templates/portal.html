@@ -38,17 +38,36 @@
         </form>
         <p><a th:href="@{/login}">Return to sign in</a></p>
     </section>
-    <section th:if="${page == 'customer'}" class="compact">
-        <h1>Bank account record</h1>
-        <p>Enter fictional banking details for this demonstration.</p>
-        <p th:if="${param.saved}" role="status">Record saved.</p>
-        <p th:if="${param.invalid}" role="alert">Check the names and enter an account number with 6 to 20 digits.</p>
+    <section th:if="${page == 'customer'}" class="customer-workspace">
+        <div class="account-overview">
+            <div>
+                <h1>Bank account record</h1>
+                <p>Manage the bank details saved to your SecureFin account.</p>
+            </div>
+            <span class="record-status" th:classappend="${details != null} ? 'saved' : ''"
+                  th:text="${details == null ? 'No record yet' : 'Record on file'}"></span>
+        </div>
+        <div class="account-layout">
+        <div class="account-form">
+        <h2>Bank details</h2>
+        <p th:if="${param.saved}" class="notice success" role="status">Your bank details were saved.</p>
+        <p th:if="${param.invalid}" class="notice" role="alert">Check the names and enter an account number with 6 to 20 digits.</p>
         <form th:action="@{${details == null ? '/customer/create' : '/customer/update'}}" method="post">
             <label>Account holder <input name="holder" maxlength="100" th:value="${details?.holder()}" autocomplete="off" required></label>
             <label>Bank name <input name="bank" maxlength="100" th:value="${details?.bank()}" autocomplete="off" required></label>
-            <label>Account number <input name="number" inputmode="numeric" maxlength="20" pattern="[0-9]{6,20}" th:value="${details?.number()}" autocomplete="off" required></label>
+            <label>Account number <input name="number" inputmode="numeric" maxlength="20" pattern="[0-9]{6,20}" th:value="${details?.number()}" autocomplete="off" aria-describedby="account-number-hint" required>
+                <span id="account-number-hint" class="field-hint">Enter 6–20 digits, with no spaces or dashes.</span>
+            </label>
             <button th:text="${details == null ? 'Create record' : 'Save changes'}">Save</button>
         </form>
+        </div>
+        <aside class="account-sidebar" aria-label="About this record">
+            <h2>Demo account</h2>
+            <p>Use fictional banking details for this demonstration.</p>
+            <h2>How it’s stored</h2>
+            <p>SecureFin encrypts your bank details before saving them. Only your customer account can view or edit this record.</p>
+        </aside>
+        </div>
     </section>
     <section th:if="${page == 'admin'}">
         <h1>Customer accounts</h1>
