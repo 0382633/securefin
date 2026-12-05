@@ -45,21 +45,30 @@
                 <h1>Bank account record</h1>
                 <p>Manage the bank details saved to your SecureFin account.</p>
             </div>
-            <span class="record-status" th:classappend="${details != null} ? 'saved' : ''"
-                  th:text="${details == null ? 'No record yet' : 'Record on file'}"></span>
+            <span class="record-status" th:classappend="${hasRecord} ? 'saved' : ''"
+                  th:text="${!hasRecord ? 'No record yet' : 'Record on file'}"></span>
         </div>
         <div class="account-layout">
         <div class="account-form">
         <h2>Bank details</h2>
         <p th:if="${param.saved}" class="notice success" role="status">Your bank details were saved.</p>
         <p th:if="${param.invalid}" class="notice" role="alert">Check the names and enter an account number with 6 to 20 digits.</p>
-        <form th:action="@{${details == null ? '/customer/create' : '/customer/update'}}" method="post">
-            <label>Account holder <input name="holder" maxlength="100" th:value="${details?.holder()}" autocomplete="off" required></label>
-            <label>Bank name <input name="bank" maxlength="100" th:value="${details?.bank()}" autocomplete="off" required></label>
-            <label>Account number <input name="number" inputmode="numeric" maxlength="20" pattern="[0-9]{6,20}" th:value="${details?.number()}" autocomplete="off" aria-describedby="account-number-hint" required>
+        <th:block th:unless="${editing}">
+            <dl class="record-summary">
+                <dt>Account holder</dt><dd th:text="${holder}"></dd>
+                <dt>Bank name</dt><dd th:text="${bank}"></dd>
+                <dt>Account number</dt><dd th:text="${maskedNumber}"></dd>
+            </dl>
+            <a th:href="@{/customer(edit=true)}">Edit details</a>
+        </th:block>
+        <form th:if="${editing}" th:action="@{${!hasRecord ? '/customer/create' : '/customer/update'}}" method="post">
+            <label>Account holder <input name="holder" maxlength="100" th:value="${holder}" autocomplete="off" required></label>
+            <label>Bank name <input name="bank" maxlength="100" th:value="${bank}" autocomplete="off" required></label>
+            <label>Account number <input name="number" inputmode="numeric" maxlength="20" pattern="[0-9]{6,20}" th:value="${number}" autocomplete="off" aria-describedby="account-number-hint" required>
                 <span id="account-number-hint" class="field-hint">Enter 6–20 digits, with no spaces or dashes.</span>
             </label>
-            <button th:text="${details == null ? 'Create record' : 'Save changes'}">Save</button>
+            <button th:text="${!hasRecord ? 'Create record' : 'Save changes'}">Save</button>
+            <a th:if="${hasRecord}" th:href="@{/customer}">Cancel</a>
         </form>
         </div>
         <aside class="account-sidebar" aria-label="About this record">

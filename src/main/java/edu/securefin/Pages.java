@@ -60,9 +60,21 @@ class Pages {
     }
 
     @GetMapping("/customer")
-    String customer(@AuthenticationPrincipal Security.Identity identity, Model model) {
+    String customer(@AuthenticationPrincipal Security.Identity identity,
+                    @RequestParam(defaultValue = "false") boolean edit, Model model) {
+        var details = records.view(identity);
         model.addAttribute("page", "customer");
-        model.addAttribute("details", records.view(identity));
+        model.addAttribute("hasRecord", details != null);
+        model.addAttribute("editing", edit || details == null);
+        if (details != null) {
+            model.addAttribute("holder", details.holder());
+            model.addAttribute("bank", details.bank());
+            if (edit) {
+                model.addAttribute("number", details.number());
+            } else {
+                model.addAttribute("maskedNumber", "•••• " + details.number().substring(details.number().length() - 4));
+            }
+        }
         return "portal";
     }
 
@@ -72,7 +84,7 @@ class Pages {
                 jakarta.servlet.http.HttpServletRequest request) {
         var details = new FinancialRecords.Details(holder.strip(), bank.strip(), number.strip());
         if (!details.valid()) {
-            return "redirect:/customer?invalid";
+            return "redirect:/customer?edit=true&invalid";
         }
         records.save(identity, details, "/customer/create".equals(request.getServletPath()));
         return "redirect:/customer?saved";

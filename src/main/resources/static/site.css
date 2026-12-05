@@ -39,3 +39,6 @@ a { color: #0b5950; }
 :focus-visible { outline: 3px solid #217668; outline-offset: 3px; }
 @media (max-width: 700px) { .account-layout { grid-template-columns: 1fr; } }
 .field-hint { display: block; margin-top: .35rem; color: #425e59; font-size: .9rem; font-weight: 400; }
+.record-summary dt { color: #425e59; font-size: .9rem; }
+.record-summary dd { margin: .2rem 0 1rem; font-weight: 600; overflow-wrap: anywhere; }
+.account-form button + a { margin-left: 1rem; }
