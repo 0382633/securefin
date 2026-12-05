@@ -13,6 +13,12 @@ public class SecureFin {
             printAdminVerifier();
             return;
         }
+        if (args.length == 1 && "--demo-verifiers".equals(args[0])) {
+            var encoder = new Argon2PasswordEncoder(16, 32, 1, 19 * 1024, 2);
+            System.out.println(encoder.encode("SecureFin-Admin-2026!"));
+            System.out.println(encoder.encode("SecureFin-Customer-2026!"));
+            return;
+        }
         SpringApplication.run(SecureFin.class, args);
     }
 
