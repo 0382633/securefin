@@ -31,7 +31,12 @@ class Pages {
     }
 
     @GetMapping("/login")
-    String login(Model model) {
+    String login(jakarta.servlet.http.HttpServletRequest request, Model model) {
+        var session = request.getSession(false);
+        if (session != null && Boolean.TRUE.equals(session.getAttribute("signedOut"))) {
+            session.removeAttribute("signedOut");
+            model.addAttribute("signedOut", true);
+        }
         model.addAttribute("page", "login");
         return "portal";
     }

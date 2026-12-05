@@ -6,27 +6,27 @@
     <title>SecureFin</title>
     <link rel="stylesheet" th:href="@{/site.css}">
 </head>
-<body>
-<header>
+<body th:classappend="${page == 'login' or page == 'register' ? 'auth-page' : (page == 'customer' ? 'customer-page' : '')}">
+<header class="top-bar">
     <a th:href="@{/}">SecureFin</a>
     <form th:if="${page == 'admin' or page == 'customer'}" th:action="@{/logout}" method="post">
         <button class="secondary">Sign out</button>
     </form>
 </header>
 <main>
-    <section th:if="${page == 'login'}" class="compact">
+    <section th:if="${page == 'login'}" class="compact auth-card">
         <h1>Sign in</h1>
         <p th:if="${param.error}" role="alert">Sign-in failed. Check your details or try again shortly.</p>
-        <p th:if="${param.logout}">You have signed out.</p>
-        <p th:if="${param.registered}">Your account is ready. Sign in to continue.</p>
+        <p th:if="${signedOut}" class="notice success" role="status">You have signed out.</p>
+        <p th:if="${param.registered}" class="notice success" role="status">Your account is ready. Sign in to continue.</p>
         <form th:action="@{/login}" method="post">
             <label>Username or email <input name="username" maxlength="254" autocomplete="username" required></label>
             <label>Password <input name="password" type="password" maxlength="256" autocomplete="current-password" required></label>
             <button>Sign in</button>
         </form>
-        <p><a th:href="@{/register}">Create a customer account</a></p>
+        <p class="auth-footer"><a th:href="@{/register}">Create a customer account</a></p>
     </section>
-    <section th:if="${page == 'register'}" class="compact">
+    <section th:if="${page == 'register'}" class="compact auth-card">
         <h1>Create a customer account</h1>
         <p th:if="${param.error}" role="alert">Registration failed. Check your details or try again shortly.</p>
         <p th:if="${param.passwordTooShort}" role="alert">Password is too short. Use at least 15 characters.</p>
@@ -37,21 +37,25 @@
             <p>Use a unique passphrase of 15 to 128 characters.</p>
             <button>Create account</button>
         </form>
-        <p><a th:href="@{/login}">Return to sign in</a></p>
+        <p class="auth-footer"><a th:href="@{/login}">Return to sign in</a></p>
     </section>
     <section th:if="${page == 'customer'}" class="customer-workspace">
         <div class="account-overview">
             <div>
-                <h1>Bank account record</h1>
-                <p>Manage the bank details saved to your SecureFin account.</p>
+                <h1>Bank account</h1>
+
             </div>
             <span class="record-status" th:classappend="${hasRecord} ? 'saved' : ''"
                   th:text="${!hasRecord ? 'No record yet' : 'Record on file'}"></span>
         </div>
-        <div class="account-layout">
+
         <div class="account-form">
-        <h2>Bank details</h2>
+        <div class="card-heading">
+            <h2>Bank details</h2>
+            <a class="filled-link" th:unless="${editing}" th:href="@{/customer(edit=true)}">Edit details</a>
+        </div>
         <p th:if="${param.saved}" class="notice success" role="status">Your bank details were saved.</p>
+        <p th:if="${editing}" class="supporting">Use fictional bank details in this demo.</p>
         <p th:if="${param.invalid}" class="notice" role="alert">Check the names and enter an account number with 6 to 20 digits.</p>
         <th:block th:unless="${editing}">
             <dl class="record-summary">
@@ -59,7 +63,7 @@
                 <dt>Bank name</dt><dd th:text="${bank}"></dd>
                 <dt>Account number</dt><dd th:text="${maskedNumber}"></dd>
             </dl>
-            <a th:href="@{/customer(edit=true)}">Edit details</a>
+
         </th:block>
         <form th:if="${editing}" th:action="@{${!hasRecord ? '/customer/create' : '/customer/update'}}" method="post">
             <label>Account holder <input name="holder" maxlength="100" th:value="${holder}" autocomplete="off" required></label>
@@ -71,18 +75,13 @@
             <a th:if="${hasRecord}" th:href="@{/customer}">Cancel</a>
         </form>
         </div>
-        <aside class="account-sidebar" aria-label="About this record">
-            <h2>Demo account</h2>
-            <p>Use fictional banking details for this demonstration.</p>
-            <h2>How it’s stored</h2>
-            <p>SecureFin encrypts your bank details before saving them. Only your customer account can view or edit this record.</p>
-        </aside>
-        </div>
+
     </section>
-    <section th:if="${page == 'admin'}">
+    <section th:if="${page == 'admin'}" class="admin-workspace">
         <h1>Customer accounts</h1>
         <p th:if="${customers.isEmpty()}">No customers have registered.</p>
-        <table th:unless="${customers.isEmpty()}">
+        <div class="table-surface" th:unless="${customers.isEmpty()}" role="region" aria-label="Customer accounts" tabindex="0">
+        <table>
             <thead><tr><th>Username</th><th>Status</th><th>Action</th></tr></thead>
             <tbody>
             <tr th:each="customer : ${customers}">
@@ -97,7 +96,9 @@
             </tr>
             </tbody>
         </table>
+        </div>
         <h2>Recent audit events</h2>
+        <div class="table-surface" role="region" aria-label="Recent audit events" tabindex="0">
         <table>
             <thead><tr><th>Timestamp</th><th>Event</th><th>Actor ID</th><th>Target ID</th><th>Request ID</th></tr></thead>
             <tbody>
@@ -110,6 +111,7 @@
             </tr>
             </tbody>
         </table>
+        </div>
     </section>
     <section th:if="${page == 'error'}" class="compact">
         <h1>Record unavailable</h1>

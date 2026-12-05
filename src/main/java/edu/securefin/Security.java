@@ -84,7 +84,11 @@ class Security {
             }
             response.sendError(HttpServletResponse.SC_FORBIDDEN);
         }));
-        http.logout(logout -> logout.deleteCookies("JSESSIONID").logoutSuccessUrl("/login?logout"));
+        http.logout(logout -> logout.deleteCookies("JSESSIONID")
+                .logoutSuccessHandler((request, response, authentication) -> {
+                    request.getSession().setAttribute("signedOut", true);
+                    response.sendRedirect(request.getContextPath() + "/login");
+                }));
         http.headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(
                 "default-src 'none'; style-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")));
         http.addFilterBefore(new OncePerRequestFilter() {
